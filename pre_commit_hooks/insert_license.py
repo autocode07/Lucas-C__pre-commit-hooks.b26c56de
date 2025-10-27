@@ -141,8 +141,6 @@ def get_license_info(args) -> LicenseInfo:
     extra_space = (
         " " if not args.no_space_in_comment_prefix and comment_prefix != "" else ""
     )
-    if "|" in comment_prefix:
-        comment_start, comment_prefix, comment_end = comment_prefix.split("|")
     with open(args.license_filepath, encoding="utf8", newline="") as license_file:
         plain_license = license_file.readlines()
 
@@ -157,15 +155,8 @@ def get_license_info(args) -> LicenseInfo:
     ]
     eol = "\r\n" if prefixed_license[0][-2:] == "\r\n" else "\n"
     num_extra_lines = 0
-
-    if not prefixed_license[-1].endswith(eol):
-        prefixed_license[-1] += eol
-        num_extra_lines += 1
     if comment_start:
         prefixed_license = [comment_start + eol] + prefixed_license
-        num_extra_lines += 1
-    if comment_end:
-        prefixed_license = prefixed_license + [comment_end + eol]
         num_extra_lines += 1
 
     license_info = LicenseInfo(
