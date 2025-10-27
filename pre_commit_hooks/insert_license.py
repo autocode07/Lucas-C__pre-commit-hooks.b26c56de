@@ -665,7 +665,7 @@ def get_license_candidate_string(candidate_array, license_info):
                     # We have no data :(. We start license immediately
                     found_license_offset = current_offset
         else:
-            if stripped_comment_end and stripped_line.startswith(stripped_comment_end):
+            if stripped_line.startswith(stripped_comment_end) and stripped_comment_end:
                 break
         if in_license and (
             not stripped_comment_prefix
