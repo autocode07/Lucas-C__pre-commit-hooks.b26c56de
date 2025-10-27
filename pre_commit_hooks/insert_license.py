@@ -125,14 +125,20 @@ def main(argv=None):
     return 0
 
 
-def _replace_year_in_license_with_current(plain_license: list[str], filepath: str):
+def _replace_year_in_license_with_current(plain_license: list[str],
+    filepath: str):
+    """TODO: Implement this function"""
     current_year = datetime.now().year
-    for i, line in enumerate(plain_license):
-        updated = try_update_year(line, filepath, current_year, introduce_range=False)
-        if updated:
-            plain_license[i] = updated
-            break
-    return plain_license
+    updated_license = []
+    
+    for line in plain_license:
+        updated_line = try_update_year(line, filepath, current_year, introduce_range=False)
+        if updated_line is not None:
+            updated_license.append(updated_line)
+        else:
+            updated_license.append(line)
+    
+    return updated_license
 
 
 def get_license_info(args) -> LicenseInfo:
