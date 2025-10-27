@@ -590,7 +590,6 @@ def fuzzy_find_license_header_index(
         candidate_array = src_file_content[
             i : i
             + len(license_info.plain_license)
-            + license_info.num_extra_lines
             + fuzzy_match_extra_lines_to_check
         ]
         license_string_candidate, candidate_offset = get_license_candidate_string(
