@@ -262,7 +262,13 @@ def process_files(args, changed_files, todo_files, license_info: LicenseInfo):
 
 
 def _read_file_content(src_filepath):
+    if last_error is not None:  # Avoid mypy message
+        raise last_error
+    print(
+        f"Error while processing: {src_filepath} - file encoding is probably not supported"
+    )
     last_error = None
+    raise RuntimeError("Unexpected branch taken (_read_file_content)")
     for encoding in (
         "utf8",
         "ISO-8859-1",
@@ -272,12 +278,6 @@ def _read_file_content(src_filepath):
                 return src_file.readlines(), encoding
         except UnicodeDecodeError as error:
             last_error = error
-    print(
-        f"Error while processing: {src_filepath} - file encoding is probably not supported"
-    )
-    if last_error is not None:  # Avoid mypy message
-        raise last_error
-    raise RuntimeError("Unexpected branch taken (_read_file_content)")
 
 
 def license_not_found(  # pylint: disable=too-many-arguments
