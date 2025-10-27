@@ -465,15 +465,9 @@ def license_found(
     return updated
 
 
-def fuzzy_license_found(
-    license_info,  # pylint: disable=too-many-arguments
-    fuzzy_match_header_index,
-    fuzzy_match_todo_comment,
-    fuzzy_match_todo_instructions,
-    src_file_content,
-    src_filepath,
-    encoding,
-):
+def fuzzy_license_found(license_info, fuzzy_match_header_index,
+    fuzzy_match_todo_comment, fuzzy_match_todo_instructions,
+    src_file_content, src_filepath, encoding):
     """
     Executed when fuzzy license is found. It inserts comment indicating that the license should be
         corrected.
@@ -485,18 +479,22 @@ def fuzzy_license_found(
     :param src_filepath: path of the src_file
     :return: True if change was made, False otherwise
     """
-    src_file_content = (
-        src_file_content[:fuzzy_match_header_index]
-        + [license_info.comment_prefix + fuzzy_match_todo_comment + license_info.eol]
-        + [
-            license_info.comment_prefix
-            + fuzzy_match_todo_instructions
-            + license_info.eol
-        ]
-        + src_file_content[fuzzy_match_header_index:]
-    )
+    # Create the TODO comment lines with proper comment formatting
+    comment_prefix = license_info.comment_prefix
+    extra_space = " " if comment_prefix != "" else ""
+    eol = license_info.eol if license_info.eol else "\n"
+    
+    todo_comment_line = f"{comment_prefix}{extra_space}{fuzzy_match_todo_comment}{eol}"
+    todo_instructions_line = f"{comment_prefix}{extra_space}{fuzzy_match_todo_instructions}{eol}"
+    
+    # Insert the TODO comments before the fuzzy-matched license
+    src_file_content.insert(fuzzy_match_header_index, todo_comment_line)
+    src_file_content.insert(fuzzy_match_header_index + 1, todo_instructions_line)
+    
+    # Write the modified content back to the file
     with open(src_filepath, "w", encoding=encoding, newline="") as src_file:
         src_file.write("".join(src_file_content))
+    
     return True
 
 
