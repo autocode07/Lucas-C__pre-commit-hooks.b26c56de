@@ -136,48 +136,70 @@ def _replace_year_in_license_with_current(plain_license: list[str], filepath: st
 
 
 def get_license_info(args) -> LicenseInfo:
-    comment_start, comment_end = None, None
-    comment_prefix = args.comment_style.replace("\\t", "\t")
-    extra_space = (
-        " " if not args.no_space_in_comment_prefix and comment_prefix != "" else ""
-    )
-    if "|" in comment_prefix:
-        comment_start, comment_prefix, comment_end = comment_prefix.split("|")
-    with open(args.license_filepath, encoding="utf8", newline="") as license_file:
-        plain_license = license_file.readlines()
-
+    """TODO: Implement this function"""
+    # Read the license file
+    with open(args.license_filepath, 'r', encoding='utf-8') as f:
+        license_lines = f.readlines()
+    
+    # Parse comment style
+    comment_parts = args.comment_style.split('|')
+    if len(comment_parts) == 1:
+        # Single prefix style (e.g., "#")
+        comment_start = ""
+        comment_prefix = comment_parts[0]
+        comment_end = ""
+    elif len(comment_parts) == 3:
+        # Triplet style (e.g., "/*| *| */")
+        comment_start = comment_parts[0]
+        comment_prefix = comment_parts[1]
+        comment_end = comment_parts[2]
+    else:
+        raise ValueError("Invalid comment style format")
+    
+    # Add space to comment prefix unless disabled
+    if not args.no_space_in_comment_prefix and comment_prefix and not comment_prefix.endswith(' '):
+        comment_prefix += ' '
+    
+    # Determine EOL
+    eol = '\n' if not args.no_extra_eol else ''
+    
+    # Create plain license (without comment prefixes)
+    plain_license = [line.rstrip('\r\n') for line in license_lines]
+    
+    # Handle current year replacement if needed
     if args.use_current_year:
-        plain_license = _replace_year_in_license_with_current(
-            plain_license, args.license_filepath
-        )
-
-    prefixed_license = [
-        f'{comment_prefix}{extra_space if line.strip() else ""}{line}'
-        for line in plain_license
-    ]
-    eol = "\r\n" if prefixed_license[0][-2:] == "\r\n" else "\n"
-    num_extra_lines = 0
-
-    if not prefixed_license[-1].endswith(eol):
-        prefixed_license[-1] += eol
-        num_extra_lines += 1
+        plain_license = _replace_year_in_license_with_current(plain_license, args.license_filepath)
+    
+    # Create prefixed license
+    prefixed_license = []
+    
+    # Add comment start if present
     if comment_start:
-        prefixed_license = [comment_start + eol] + prefixed_license
-        num_extra_lines += 1
+        prefixed_license.append(comment_start + '\n')
+    
+    # Add each license line with comment prefix
+    for line in plain_license:
+        if line.strip():  # Non-empty line
+            prefixed_license.append(comment_prefix + line + '\n')
+        else:  # Empty line
+            prefixed_license.append(comment_prefix.rstrip() + '\n')
+    
+    # Add comment end if present
     if comment_end:
-        prefixed_license = prefixed_license + [comment_end + eol]
-        num_extra_lines += 1
-
-    license_info = LicenseInfo(
+        prefixed_license.append(comment_end + '\n')
+    
+    # Calculate number of extra lines (comment start + comment end)
+    num_extra_lines = (1 if comment_start else 0) + (1 if comment_end else 0)
+    
+    return LicenseInfo(
         prefixed_license=prefixed_license,
         plain_license=plain_license,
-        eol="" if args.no_extra_eol else eol,
+        eol=eol,
         comment_start=comment_start,
         comment_prefix=comment_prefix,
         comment_end=comment_end,
-        num_extra_lines=num_extra_lines,
+        num_extra_lines=num_extra_lines
     )
-    return license_info
 
 
 def process_files(args, changed_files, todo_files, license_info: LicenseInfo):
