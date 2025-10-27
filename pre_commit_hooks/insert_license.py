@@ -407,62 +407,69 @@ def try_update_year_range(
     return src_file_content, changed
 
 
-def license_found(
-    remove_header,
-    update_year_range,
-    license_header_index,
-    license_info,
-    src_file_content,
-    src_filepath,
-    encoding,
-):  # pylint: disable=too-many-arguments
+def license_found(remove_header, update_year_range, license_header_index,
+    license_info, src_file_content, src_filepath, encoding):
     """
     Executed when license is found. It does nothing if remove_header is False,
         removes the license if remove_header is True.
     :param remove_header: whether header should be removed if found
     :param update_year_range: whether to update license with the current year
     :param license_header_index: index where license found
-    :param license_info: license_info tuple
     :param src_file_content: content of the src_file
     :param src_filepath: path of the src_file
     :return: True if change was made, False otherwise
     """
-    updated = False
+    if not remove_header and not update_year_range:
+        return False
+    
+    changed = False
+    
+    if update_year_range:
+        # Update the year range in the license
+        import datetime
+        current_year = str(datetime.datetime.now().year)
+        
+        # Find the license lines and update year
+        license_start = license_header_index
+        license_end = license_start + len(license_info[1])  # license_info[1] should contain license lines
+        
+        for i in range(license_start, min(license_end, len(src_file_content))):
+            line = src_file_content[i]
+            # Look for year patterns and update them
+            import re
+            # Match patterns like "2020", "2020-2023", "Copyright 2020", etc.
+            year_pattern = r'(\b\d{4})(-\d{4})?\b'
+            if re.search(year_pattern, line):
+                # Replace with current year or extend range
+                def replace_year(match):
+                    start_year = match.group(1)
+                    if start_year != current_year:
+                        return f"{start_year}-{current_year}"
+                    return start_year
+                
+                new_line = re.sub(year_pattern, replace_year, line)
+                if new_line != line:
+                    src_file_content[i] = new_line
+                    changed = True
+    
     if remove_header:
-        last_license_line_index = license_header_index + len(
-            license_info.prefixed_license
-        )
-        if (
-            last_license_line_index < len(src_file_content)
-            and src_file_content[last_license_line_index].strip()
-        ):
-            src_file_content = (
-                src_file_content[:license_header_index]
-                + src_file_content[
-                    license_header_index + len(license_info.prefixed_license) :
-                ]
-            )
-        else:
-            src_file_content = (
-                src_file_content[:license_header_index]
-                + src_file_content[
-                    license_header_index + len(license_info.prefixed_license) + 1 :
-                ]
-            )
-        updated = True
-    elif update_year_range:
-        src_file_content, updated = try_update_year_range(
-            src_file_content,
-            src_filepath,
-            license_header_index,
-            len(license_info.prefixed_license),
-        )
-
-    if updated:
-        with open(src_filepath, "w", encoding=encoding, newline="") as src_file:
-            src_file.write("".join(src_file_content))
-
-    return updated
+        # Remove the license header
+        license_start = license_header_index
+        license_end = license_start + len(license_info[1]) if license_info and len(license_info) > 1 else license_start + 1
+        
+        # Remove the license lines
+        del src_file_content[license_start:license_end]
+        changed = True
+    
+    if changed:
+        # Write the modified content back to the file
+        try:
+            with open(src_filepath, 'w', encoding=encoding) as f:
+                f.writelines(src_file_content)
+        except Exception:
+            return False
+    
+    return changed
 
 
 def fuzzy_license_found(
