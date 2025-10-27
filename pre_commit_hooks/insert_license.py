@@ -324,8 +324,6 @@ def license_not_found(  # pylint: disable=too-many-arguments
             + [license_info.eol]
             + src_file_content[index:]
         )
-        with open(src_filepath, "w", encoding=encoding, newline="") as src_file:
-            src_file.write("".join(src_file_content))
         return True
     return False
 
