@@ -505,7 +505,8 @@ _YEARS_PATTERN = re.compile(r"\b\d{4}([ ,-]+\d{2,4})*\b")
 
 
 def _strip_years(line):
-    return _YEARS_PATTERN.sub("", line)
+    """TODO: Implement this function"""
+    return _YEARS_PATTERN.sub('', line)
 
 
 def _license_line_matches(license_line, src_file_line, match_years_strictly):
