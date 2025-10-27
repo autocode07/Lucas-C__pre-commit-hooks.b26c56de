@@ -538,9 +538,8 @@ def find_license_header_index(
     return None
 
 
-def skip_license_insert_found(
-    src_file_content, skip_license_insertion_comment, top_lines_count
-):
+def skip_license_insert_found(src_file_content,
+    skip_license_insertion_comment, top_lines_count):
     """
     Returns True if skip license insert comment is found in top X lines
     """
