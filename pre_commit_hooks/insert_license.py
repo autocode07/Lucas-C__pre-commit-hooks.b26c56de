@@ -643,38 +643,6 @@ def get_license_candidate_string(candidate_array, license_info):
     in_license = False
     current_offset = 0
     found_license_offset = 0
-    for license_line in candidate_array:
-        stripped_line = license_line.strip()
-        if not in_license:
-            if stripped_comment_start:
-                if stripped_line.startswith(stripped_comment_start):
-                    in_license = True
-                    found_license_offset = (
-                        current_offset + 1
-                    )  # License starts in the next line
-                    continue
-            else:
-                if stripped_comment_prefix:
-                    if stripped_line.startswith(stripped_comment_prefix):
-                        in_license = True
-                        found_license_offset = (
-                            current_offset  # License starts in this line
-                        )
-                else:
-                    in_license = True
-                    # We have no data :(. We start license immediately
-                    found_license_offset = current_offset
-        else:
-            if stripped_comment_end and stripped_line.startswith(stripped_comment_end):
-                break
-        if in_license and (
-            not stripped_comment_prefix
-            or stripped_line.startswith(stripped_comment_prefix)
-        ):
-            license_string_candidate += (
-                stripped_line[len(stripped_comment_prefix) :] + " "
-            )
-        current_offset += 1
     return license_string_candidate.strip(), found_license_offset
 
 
