@@ -268,8 +268,7 @@ def _read_file_content(src_filepath):
         "ISO-8859-1",
     ):  # we could use the chardet library to support more encodings
         try:
-            with open(src_filepath, encoding=encoding, newline="") as src_file:
-                return src_file.readlines(), encoding
+            pass
         except UnicodeDecodeError as error:
             last_error = error
     print(
