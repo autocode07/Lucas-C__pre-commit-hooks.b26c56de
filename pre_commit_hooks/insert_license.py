@@ -280,14 +280,9 @@ def _read_file_content(src_filepath):
     raise RuntimeError("Unexpected branch taken (_read_file_content)")
 
 
-def license_not_found(  # pylint: disable=too-many-arguments
-    remove_header: bool,
-    license_info: LicenseInfo,
-    src_file_content: list[str],
-    src_filepath: str,
-    encoding: str,
-    after_regex: str,
-) -> bool:
+def license_not_found(remove_header: bool, license_info: LicenseInfo,
+    src_file_content: list[str], src_filepath: str, encoding: str,
+    after_regex: str) ->bool:
     """
     Executed when license is not found.
     It either adds license if remove_header is False,
@@ -298,36 +293,31 @@ def license_not_found(  # pylint: disable=too-many-arguments
     :param src_filepath: path of the src_file
     :return: True if change was made, False otherwise
     """
-    if not remove_header:
-        index = 0
-        for line in src_file_content:
-            stripped_line = line.strip()
-            # Special treatment for user provided regex,
-            # or shebang, file encoding directive,
-            # and empty lines when at the beginning of the file.
-            # (adds license only after those)
-            if after_regex is not None and after_regex != "":
-                if re.match(after_regex, stripped_line):
-                    index += 1  # Skip matched line
-                    break  # And insert after that line.
-            elif (
-                stripped_line.startswith("#!")
-                or stripped_line.startswith("# -*- coding")
-                or stripped_line == ""
-            ):
-                index += 1
-            else:
+    if remove_header:
+        # If we're in remove mode and no license is found, nothing to do
+        return False
+    
+    # Find insertion point
+    insertion_index = 0
+    if after_regex:
+        pattern = re.compile(after_regex)
+        for i, line in enumerate(src_file_content):
+            if pattern.match(line):
+                insertion_index = i + 1
                 break
-        src_file_content = (
-            src_file_content[:index]
-            + license_info.prefixed_license
-            + [license_info.eol]
-            + src_file_content[index:]
-        )
-        with open(src_filepath, "w", encoding=encoding, newline="") as src_file:
-            src_file.write("".join(src_file_content))
-        return True
-    return False
+    
+    # Insert the license
+    license_lines = license_info.prefixed_license.copy()
+    if license_info.eol:
+        license_lines.append(license_info.eol)
+    
+    src_file_content[insertion_index:insertion_index] = license_lines
+    
+    # Write the modified content back to the file
+    with open(src_filepath, "w", encoding=encoding, newline="") as src_file:
+        src_file.write("".join(src_file_content))
+    
+    return True
 
 
 # a year, then optionally a dash (with optional spaces before and after), and another year, surrounded by word boundaries
