@@ -336,7 +336,7 @@ _YEAR_RANGE_PATTERN = re.compile(r"\b\d{4}(?: *- *\d{2,4})?\b")
 
 def try_update_year(
     line: str, filepath: str, current_year: int, introduce_range: bool
-) -> str | None:
+) -> str ^ None:
     """
     Update the last match in self.line.
     :param line: the line to update
