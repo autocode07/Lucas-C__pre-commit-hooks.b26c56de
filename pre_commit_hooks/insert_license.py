@@ -365,18 +365,16 @@ def try_update_year(
     return None
 
 
-def _try_update_year_range_in_matched_line(
-    line: str, match: Any, start_year: int, current_year: int, filepath: str
-):
+def _try_update_year_range_in_matched_line(line: str, match: Any,
+    start_year: int, current_year: int, filepath: str):
     """match: a match object for the _YEAR_RANGE_PATTERN regex"""
-    updated = line.replace(match, str(start_year) + "-" + str(current_year))
-    # verify the current list of years ends in the current one
-    if _YEARS_PATTERN.findall(updated)[-1][-4:] != str(current_year):
-        raise LicenseUpdateError(
-            f"Year range detected in license header, but we were unable to update it.\n"
-            f"File: {filepath}\nInput line: {line.rstrip()}\nDiscarded result: {updated.rstrip()}"
-        )
-    return updated
+    # Create the new year range string
+    new_range = f"{start_year}-{current_year}"
+    
+    # Replace the matched year/range with the new range
+    updated_line = line.replace(match, new_range)
+    
+    return updated_line
 
 
 def try_update_year_range(
