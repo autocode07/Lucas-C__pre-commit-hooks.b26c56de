@@ -222,21 +222,6 @@ def process_files(args, changed_files, todo_files, license_info: LicenseInfo):
                 fuzzy_ratio_cut_off=args.fuzzy_ratio_cut_off,
             )
         if license_header_index is not None:
-            try:
-                if license_found(
-                    remove_header=args.remove_header,
-                    update_year_range=args.use_current_year,
-                    license_header_index=license_header_index,
-                    license_info=license_info,
-                    src_file_content=src_file_content,
-                    src_filepath=src_filepath,
-                    encoding=encoding,
-                ):
-                    changed_files.append(src_filepath)
-            except LicenseUpdateError as error:
-                print(error)
-                license_update_failed = True
-        else:
             if fuzzy_match_header_index is not None:
                 if fuzzy_license_found(
                     license_info=license_info,
@@ -258,6 +243,21 @@ def process_files(args, changed_files, todo_files, license_info: LicenseInfo):
                     after_regex=after_regex,
                 ):
                     changed_files.append(src_filepath)
+        else:
+            try:
+                if license_found(
+                    remove_header=args.remove_header,
+                    update_year_range=args.use_current_year,
+                    license_header_index=license_header_index,
+                    license_info=license_info,
+                    src_file_content=src_file_content,
+                    src_filepath=src_filepath,
+                    encoding=encoding,
+                ):
+                    changed_files.append(src_filepath)
+            except LicenseUpdateError as error:
+                print(error)
+                license_update_failed = True
     return changed_files or todo_files or license_update_failed
 
 
