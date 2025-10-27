@@ -262,22 +262,33 @@ def process_files(args, changed_files, todo_files, license_info: LicenseInfo):
 
 
 def _read_file_content(src_filepath):
-    last_error = None
-    for encoding in (
-        "utf8",
-        "ISO-8859-1",
-    ):  # we could use the chardet library to support more encodings
+    """TODO: Implement this function"""
+    # Try to detect encoding
+    encoding = 'utf-8'
+    
+    # First, try to read with utf-8 (most common)
+    try:
+        with open(src_filepath, 'r', encoding='utf-8', newline='') as f:
+            content = f.readlines()
+        return content, 'utf-8'
+    except UnicodeDecodeError:
+        pass
+    
+    # If utf-8 fails, try other common encodings
+    encodings_to_try = ['latin-1', 'cp1252', 'iso-8859-1']
+    
+    for enc in encodings_to_try:
         try:
-            with open(src_filepath, encoding=encoding, newline="") as src_file:
-                return src_file.readlines(), encoding
-        except UnicodeDecodeError as error:
-            last_error = error
-    print(
-        f"Error while processing: {src_filepath} - file encoding is probably not supported"
-    )
-    if last_error is not None:  # Avoid mypy message
-        raise last_error
-    raise RuntimeError("Unexpected branch taken (_read_file_content)")
+            with open(src_filepath, 'r', encoding=enc, newline='') as f:
+                content = f.readlines()
+            return content, enc
+        except UnicodeDecodeError:
+            continue
+    
+    # If all else fails, use utf-8 with error handling
+    with open(src_filepath, 'r', encoding='utf-8', errors='replace', newline='') as f:
+        content = f.readlines()
+    return content, 'utf-8'
 
 
 def license_not_found(  # pylint: disable=too-many-arguments
