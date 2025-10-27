@@ -631,20 +631,16 @@ def get_license_candidate_string(candidate_array, license_info):
     :return: Tuple of string version of the license candidate and offset in lines where it starts.
     """
     license_string_candidate = ""
-    stripped_comment_start = (
-        license_info.comment_start.strip() if license_info.comment_start else ""
-    )
-    stripped_comment_prefix = (
-        license_info.comment_prefix.strip() if license_info.comment_prefix else ""
-    )
-    stripped_comment_end = (
-        license_info.comment_end.strip() if license_info.comment_end else ""
-    )
+    found_license_offset = 0
     in_license = False
     current_offset = 0
-    found_license_offset = 0
-    for license_line in candidate_array:
-        stripped_line = license_line.strip()
+    
+    stripped_comment_start = license_info.comment_start.strip() if license_info.comment_start else ""
+    stripped_comment_prefix = license_info.comment_prefix.strip() if license_info.comment_prefix else ""
+    stripped_comment_end = license_info.comment_end.strip() if license_info.comment_end else ""
+    
+    for line in candidate_array:
+        stripped_line = line.strip()
         if not in_license:
             if stripped_comment_start:
                 if stripped_line.startswith(stripped_comment_start):
