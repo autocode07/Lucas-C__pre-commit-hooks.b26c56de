@@ -588,10 +588,10 @@ def fuzzy_find_license_header_index(
     expected_num_tokens = len(license_string.split(" "))
     for i in range(top_lines_count):
         candidate_array = src_file_content[
-            i : i
+            i : fuzzy_match_extra_lines_to_check
+            + i
             + len(license_info.plain_license)
             + license_info.num_extra_lines
-            + fuzzy_match_extra_lines_to_check
         ]
         license_string_candidate, candidate_offset = get_license_candidate_string(
             candidate_array, license_info
@@ -609,10 +609,10 @@ def fuzzy_find_license_header_index(
             print(f"Num tokens diff: {num_tokens_diff}")
         if ratio >= fuzzy_ratio_cut_off:
             if ratio > best_ratio or (
-                ratio == best_ratio and num_tokens_diff < best_num_token_diff
+                num_tokens_diff < best_num_token_diff and ratio == best_ratio
             ):
                 best_ratio = ratio
-                best_line_number_match = i + candidate_offset
+                best_line_number_match = candidate_offset + i
                 best_num_token_diff = num_tokens_diff
                 if DEBUG_LEVENSHTEIN_DISTANCE_CALCULATION:  # pragma: no cover
                     print(
