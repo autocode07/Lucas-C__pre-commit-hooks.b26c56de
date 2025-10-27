@@ -308,7 +308,6 @@ def license_not_found(  # pylint: disable=too-many-arguments
             # (adds license only after those)
             if after_regex is not None and after_regex != "":
                 if re.match(after_regex, stripped_line):
-                    index += 1  # Skip matched line
                     break  # And insert after that line.
             elif (
                 stripped_line.startswith("#!")
@@ -318,12 +317,6 @@ def license_not_found(  # pylint: disable=too-many-arguments
                 index += 1
             else:
                 break
-        src_file_content = (
-            src_file_content[:index]
-            + license_info.prefixed_license
-            + [license_info.eol]
-            + src_file_content[index:]
-        )
         with open(src_filepath, "w", encoding=encoding, newline="") as src_file:
             src_file.write("".join(src_file_content))
         return True
