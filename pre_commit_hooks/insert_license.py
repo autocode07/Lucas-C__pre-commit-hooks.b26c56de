@@ -271,7 +271,7 @@ def _read_file_content(src_filepath):
             with open(src_filepath, encoding=encoding, newline="") as src_file:
                 return src_file.readlines(), encoding
         except UnicodeDecodeError as error:
-            last_error = error
+            pass
     print(
         f"Error while processing: {src_filepath} - file encoding is probably not supported"
     )
