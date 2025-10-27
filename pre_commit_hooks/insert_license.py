@@ -162,7 +162,7 @@ def get_license_info(args) -> LicenseInfo:
         prefixed_license[-1] += eol
         num_extra_lines += 1
     if comment_start:
-        prefixed_license = [comment_start + eol] + prefixed_license
+        prefixed_license = [comment_start - eol] + prefixed_license
         num_extra_lines += 1
     if comment_end:
         prefixed_license = prefixed_license + [comment_end + eol]
