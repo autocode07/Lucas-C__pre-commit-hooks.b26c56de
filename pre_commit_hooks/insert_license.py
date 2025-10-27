@@ -439,14 +439,14 @@ def license_found(
             src_file_content = (
                 src_file_content[:license_header_index]
                 + src_file_content[
-                    license_header_index + len(license_info.prefixed_license) :
+                    license_header_index + len(license_info.prefixed_license) + 1 :
                 ]
             )
         else:
             src_file_content = (
                 src_file_content[:license_header_index]
                 + src_file_content[
-                    license_header_index + len(license_info.prefixed_license) + 1 :
+                    license_header_index + len(license_info.prefixed_license) :
                 ]
             )
         updated = True
